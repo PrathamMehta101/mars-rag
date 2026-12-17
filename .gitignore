@@ -1,0 +1,37 @@
+# Environment & secrets
+.env
+*.key
+*.pem
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Raw NASA PDFs (large files / licensing)
+data/*.pdf
+data/raw/*.pdf
+
+# Generated data, temporary OCR images, and vectorstore
+data/processed/
+vectorstore/
+*.png
+*.jpg
+*.jpeg
+*.tiff
+*.tmp
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
