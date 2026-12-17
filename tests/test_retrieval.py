@@ -90,3 +90,25 @@ def test_reciprocal_rank_fusion_deduplicates_and_combines_scores():
     # c2 appears in both lists, so it should get the highest combined RRF score
     fused = reciprocal_rank_fusion([[c1, c2], [c2, c3]], k=60, top_k=3)
     assert [c.chunk_id for c in fused] == ["c2", "c1", "c3"]
+
+
+def test_cross_encoder_reranker_sorts_and_preserves_metadata():
+    from src.retrieval.reranker import CrossEncoderReranker
+
+    class _FakeCrossEncoder:
+        def predict(self, pairs):
+            # Score higher if "radiation" is in the passage
+            return [0.95 if "radiation" in text.lower() else 0.1 for _, text in pairs]
+
+    candidates = [
+        RetrievedChunk("c1", "ECLSS water recycling", "d1", "ECLSS", "eclss.pdf", 4, 0.5),
+        RetrievedChunk("c2", "Mars radiation shielding", "d2", "Rad Study", "rad.pdf", 12, 0.4),
+    ]
+    reranker = CrossEncoderReranker(model=_FakeCrossEncoder())
+    reranked = reranker.rerank("radiation risks", candidates, top_k=2)
+
+    assert len(reranked) == 2
+    assert reranked[0].chunk_id == "c2"
+    assert reranked[0].page_number == 12
+    assert reranked[0].document_title == "Rad Study"
+    assert reranked[0].score == 0.95
